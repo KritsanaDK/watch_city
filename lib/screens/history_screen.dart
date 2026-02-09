@@ -23,7 +23,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Map<String, dynamic>? _userProfile;
 
   int limit = 5;
-  int offset = 0;
+  int offset = 5;
   int total = 0;
   int totalPages = 1;
   int currentPage = 1;

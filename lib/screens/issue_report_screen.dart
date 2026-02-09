@@ -339,11 +339,19 @@ class _IssueReportScreenState extends State<IssueReportScreen> {
         ? dropdownCategory
         : null;
 
-    final filteredTypes = validCategory == null
-        ? <Map<String, dynamic>>[]
-        : _typeLists
-              .where((e) => e["typeKey"] == validCategory["categoryKey"])
-              .toList();
+    var filteredTypes = _typeLists;
+    if (validCategory == null) {
+      filteredTypes = <Map<String, dynamic>>[];
+    } else {
+      if (widget.incidentId == null) {
+        filteredTypes = _typeLists
+            .where(
+              (e) =>
+                  e["category"]["categoryKey"] == validCategory["categoryKey"],
+            )
+            .toList();
+      }
+    }
 
     final validType = filteredTypes.any((e) => e["id"] == dropdownType?["id"])
         ? dropdownType
@@ -351,108 +359,122 @@ class _IssueReportScreenState extends State<IssueReportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('รายงานเหตุ', style: TextStyle(color: Colors.black)),
+        title: Text('รายงานเหตุ', style: TextStyle(color: Colors.black)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const CircleBackButton(),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Form(
-            key: _formKey,
-            onChanged: _checkFormValid,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SectionTitle(text: 'พิกัด/ตำแหน่ง'),
-                  const SizedBox(height: 8),
-                  Text(_locationString),
+        child: IgnorePointer(
+          ignoring: widget.incidentId == null ? false : true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Form(
+              key: _formKey,
+              onChanged: _checkFormValid,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SectionTitle(text: 'พิกัด/ตำแหน่ง'),
+                    const SizedBox(height: 8),
+                    Text(_locationString),
 
-                  const SizedBox(height: 20),
-                  const SectionTitle(text: 'รายงานเหตุ'),
+                    const SizedBox(height: 20),
+                    const SectionTitle(text: 'รายงานเหตุ'),
 
-                  const SizedBox(height: 10),
-                  const LabelWithAsterisk(
-                    text: 'เลือกหมวดหมู่',
-                    showAsterisk: true,
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 10),
+                    const LabelWithAsterisk(
+                      text: 'เลือกหมวดหมู่',
+                      showAsterisk: true,
+                    ),
+                    const SizedBox(height: 8),
 
-                  DropdownButtonFormField<Map<String, dynamic>>(
-                    value: validCategory,
-                    hint: const Text('เลือกหมวดหมู่'),
-                    items: _categoriesLists
-                        .map(
-                          (e) => DropdownMenuItem<Map<String, dynamic>>(
-                            value: e,
-                            child: Text(e["categoryName"]),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (val) {
-                      setState(() {
-                        dropdownCategory = val;
-                        dropdownType = null;
-                      });
-                    },
-                    validator: (v) =>
-                        v == null ? 'กรุณาเลือกหมวดหมู่เหตุ' : null,
-                    decoration: _inputDecoration(),
-                  ),
+                    DropdownButtonFormField<Map<String, dynamic>>(
+                      value: validCategory,
+                      hint: const Text('เลือกหมวดหมู่'),
+                      items: _categoriesLists
+                          .map(
+                            (e) => DropdownMenuItem<Map<String, dynamic>>(
+                              value: e,
+                              child: Text(e["categoryName"]),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          dropdownCategory = val;
+                          dropdownType = null;
+                        });
+                      },
+                      validator: (v) =>
+                          v == null ? 'กรุณาเลือกหมวดหมู่เหตุ' : null,
+                      decoration: _inputDecoration(),
+                    ),
 
-                  const SizedBox(height: 10),
-                  const LabelWithAsterisk(
-                    text: 'เลือกประเภท',
-                    showAsterisk: true,
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 10),
+                    const LabelWithAsterisk(
+                      text: 'เลือกประเภท',
+                      showAsterisk: true,
+                    ),
+                    const SizedBox(height: 8),
 
-                  DropdownButtonFormField<Map<String, dynamic>>(
-                    value: validType,
-                    hint: const Text('เลือกประเภท'),
-                    items: dropdownCategory == null
-                        ? []
-                        : _typeLists
-                              .where(
-                                (e) =>
-                                    e["typeKey"] ==
-                                    dropdownCategory!["categoryKey"],
-                              )
-                              .map(
-                                (e) => DropdownMenuItem<Map<String, dynamic>>(
-                                  value: e,
-                                  child: Text(e["typeName"]),
-                                ),
-                              )
-                              .toList(),
-                    onChanged: (val) {
-                      setState(() => dropdownType = val);
-                    },
-                    validator: (v) => v == null ? 'กรุณาเลือกประเภทเหตุ' : null,
-                    decoration: _inputDecoration(),
-                  ),
+                    DropdownButtonFormField<Map<String, dynamic>>(
+                      value: validType,
+                      hint: const Text('เลือกประเภท'),
+                      items: dropdownCategory == null
+                          ? []
+                          : widget.incidentId == null
+                          ? _typeLists
+                                .where(
+                                  (e) =>
+                                      e["category"]["categoryKey"] ==
+                                      dropdownCategory!["categoryKey"],
+                                )
+                                .map(
+                                  (e) => DropdownMenuItem<Map<String, dynamic>>(
+                                    value: e,
+                                    child: Text(e["typeName"]),
+                                  ),
+                                )
+                                .toList()
+                          : _typeLists
+                                .toList()
+                                .map(
+                                  (e) => DropdownMenuItem<Map<String, dynamic>>(
+                                    value: e,
+                                    child: Text(e["typeName"]),
+                                  ),
+                                )
+                                .toList(),
+                      onChanged: (val) {
+                        setState(() => dropdownType = val);
+                      },
+                      validator: (v) =>
+                          v == null ? 'กรุณาเลือกประเภทเหตุ' : null,
+                      decoration: _inputDecoration(),
+                    ),
 
-                  const SizedBox(height: 10),
-                  const LabelWithAsterisk(
-                    text: 'รายละเอียด',
-                    showAsterisk: true,
-                  ),
-                  const SizedBox(height: 8),
+                    const SizedBox(height: 10),
+                    const LabelWithAsterisk(
+                      text: 'รายละเอียด',
+                      showAsterisk: true,
+                    ),
+                    const SizedBox(height: 8),
 
-                  TextFormField(
-                    controller: _detailController,
-                    maxLines: 4,
-                    onChanged: (v) => details = v,
-                    validator: (v) =>
-                        v == null || v.isEmpty ? 'กรุณากรอกรายละเอียด' : null,
-                    decoration: _inputDecoration(hint: 'กรอกรายละเอียด'),
-                  ),
+                    TextFormField(
+                      controller: _detailController,
+                      maxLines: 4,
+                      onChanged: (v) => details = v,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? 'กรุณากรอกรายละเอียด' : null,
+                      decoration: _inputDecoration(hint: 'กรอกรายละเอียด'),
+                    ),
 
-                  const SizedBox(height: 20),
-                  _buildImageSection(),
-                ],
+                    const SizedBox(height: 20),
+                    _buildImageSection(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -528,6 +550,8 @@ class _IssueReportScreenState extends State<IssueReportScreen> {
                             widget.incidentId!,
                             payload,
                           );
+
+                          print(resp);
 
                           await SuccessAlert.show(
                             context,
@@ -605,10 +629,10 @@ class _IssueReportScreenState extends State<IssueReportScreen> {
       dynamic profile = await _loadProfileLocal();
       Map<String, dynamic> payload = {
         "incidentId": widget.incidentId,
-        "officerId": profile["id"],
-        "assignedByUserId": _incidentData["reporterUserId"],
+        "officerId": _incidentData["reporterUserId"].toString(),
+        "assignedByUserId": profile["id"].toString(),
         "status": "assigned",
-        "note": "",
+        "note": _detailController.text,
       };
 
       print(payload);

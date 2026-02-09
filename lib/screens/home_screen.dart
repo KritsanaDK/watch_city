@@ -1,4 +1,5 @@
 // File: `lib/screens/last_report_screen.dart`
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
 import '../model/history_mode.dart';
@@ -35,6 +36,13 @@ class _HomeScreenState extends State<HomeScreen> {
   initState() {
     super.initState();
     _loadProfile();
+    _initFCMListener();
+  }
+
+  void _initFCMListener() {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print('Foreground: ${message.notification?.title}');
+    });
   }
 
   @override
@@ -57,10 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   GoogleMaps(
                     mode: "new",
-                    statuses:
-                        _userProfile != null && _userProfile!['officer'] != null
-                        ? "reported,in_progress,completed"
-                        : null,
+                    statuses: "reported,in_progress,completed",
                   ),
                   Column(
                     children: [

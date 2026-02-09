@@ -77,15 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       print(cookie);
 
-      final token = await FirebaseMessaging.instance.getToken();
-      print("token : " + token.toString());
-
       if (resultLogin["data"]["status"] == 200) {
-        await SecureStorageUtil.writeString(
-          SecureStorageKeys.firebase,
-          token.toString(),
-        );
-
         await SecureStorageUtil.writeString(
           SecureStorageKeys.accessToken,
           cookie,
@@ -95,7 +87,19 @@ class _LoginScreenState extends State<LoginScreen> {
           'better-auth.session_token=' + cookie,
         );
 
-        print(resultMe);
+        final token = await FirebaseMessaging.instance.getToken();
+
+        await SecureStorageUtil.writeString(
+          SecureStorageKeys.firebase,
+          token.toString(),
+        );
+
+        //
+        print("token : " + token.toString());
+        //
+        final pushToken = await ApiService.pushToken(token.toString());
+        //
+        print(pushToken);
 
         if (resultMe["data"]["status"] == 200) {
           await SecureStorageUtil.writeObject(
@@ -112,6 +116,8 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+
+      print(e);
 
       await DangerousAlert.show(
         context,

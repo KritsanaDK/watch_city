@@ -115,6 +115,10 @@ class _RegisterSecurityScreenState extends State<RegisterSecurityScreen> {
           .toList(),
     };
 
+    if (payload["email"] == "") {
+      payload.remove("email");
+    }
+
     // print(payload);
 
     try {

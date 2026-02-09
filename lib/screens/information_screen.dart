@@ -65,6 +65,8 @@ class _InformationScreenState extends State<InformationScreen> {
       setState(() {
         _typeLists = typeRes["data"]["data"]["types"] ?? [];
       });
+
+      print(_typeLists);
     } catch (e) {
       debugPrint('Load data error: $e');
     }
@@ -99,7 +101,7 @@ class _InformationScreenState extends State<InformationScreen> {
             child: Stack(
               children: [
                 SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.58,
+                  height: MediaQuery.of(context).size.height * 0.55,
                   child: GoogleMaps(
                     mode: "info",
                     categoryIds: _selectedCategoryId != null
@@ -214,11 +216,10 @@ class _InformationScreenState extends State<InformationScreen> {
             setState(() {
               _selectedCategoryId = value;
             });
-            ;
 
             _typeActiveMap.clear();
             for (final type in _typeLists.where(
-              (e) => e["typeKey"] == value["categoryKey"],
+              (e) => e["category"]["categoryKey"] == value["categoryKey"],
             )) {
               _typeActiveMap[type['id'].toString()] = type['isActive'] == true;
             }
@@ -261,11 +262,18 @@ class _InformationScreenState extends State<InformationScreen> {
             ],
           ),
 
-          if (_userProfile!['officer'] != null) ...[
+          if ([
+            "user",
+            "admin",
+            "superadmin",
+            "officer",
+          ].contains(_userProfile!["role"])) ...[
             const SizedBox(height: 16),
 
             for (final type in _typeLists.where(
-              (e) => e["typeKey"] == _selectedCategoryId["categoryKey"],
+              (e) =>
+                  e["category"]["categoryKey"] ==
+                  _selectedCategoryId["categoryKey"],
             )) ...[
               CategorySwitchRow(
                 assetPath: 'assets/images/circle-alert.png',

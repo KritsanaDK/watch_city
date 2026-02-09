@@ -223,7 +223,11 @@ class _GoogleMapsState extends State<GoogleMaps> {
     }
     if (widget.statuses?.isNotEmpty == true) {
       params['statuses'] = widget.statuses!;
+    } else {
+      params['statuses'] = 'reported,in_progress,completed';
     }
+
+    // params['statuses'] = 'reported,in_progress,completed';
 
     String str =
         '?${params.entries.map((e) => '${e.key}=${e.value}').join('&')}';

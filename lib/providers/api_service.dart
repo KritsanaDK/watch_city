@@ -379,8 +379,8 @@ class ApiService {
       SecureStorageKeys.accessToken,
     );
 
-    return post(
-      'api/v1/incident-assignments/',
+    return put(
+      '/api/v1/incident-assignments/',
       body: payload,
       rawCookie: 'better-auth.session_token=' + cookie,
     );
@@ -439,6 +439,17 @@ class ApiService {
     return put(
       '/api/v1/incidents/${id}/base64',
       body: payload,
+      rawCookie: 'better-auth.session_token=' + cookie,
+    );
+  }
+
+  static Future<Map<String, dynamic>> pushToken(String token) async {
+    dynamic cookie = await SecureStorageUtil.readString(
+      SecureStorageKeys.accessToken,
+    );
+    return put(
+      '/api/v1/user/push-token',
+      body: {'pushToken': token},
       rawCookie: 'better-auth.session_token=' + cookie,
     );
   }
